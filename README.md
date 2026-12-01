@@ -1,7 +1,8 @@
 # Portfolio — Kazi Hossain
 
 Personal portfolio of Kazi Hossain — Technical Delivery Manager, Java developer,
-AI agentic software development, data engineering.
+AI agentic software development, data engineering. Built with Node.js standards
+and deployed on Cloudflare Pages (free plan).
 
 ## Sections
 
@@ -10,45 +11,80 @@ AI agentic software development, data engineering.
 - **Topics** — replaces the old Projects section: post topics, search and filter them, like them, comment on them, edit or delete them. All data is saved in a **Cloudflare D1** database (`topics-db`), not in the browser.
 - **Contact** — form handled by the Cloudflare Pages Function at `/api/contact` (email delivery is still a TODO in that function)
 
-## What's inside
+## Project structure
 
-- `index.html` — About, Skills, Topics, Contact
-- `styles.css` — dark theme, responsive layout
-- `app.js` — topics (list, post, like, comment, edit, delete) + contact form
-- `functions/api/topics.js` — GET list / POST create
-- `functions/api/topic.js` — GET one / PUT edit / DELETE topic (by `?id=`)
-- `functions/api/like.js` — POST a like (by `?id=`)
-- `functions/api/comments.js` — GET / POST comments (by `?topic_id=`)
-- `functions/api/contact.js` — POST contact form
-- `wrangler.toml` — Cloudflare Pages config with the D1 binding (`DB` → `topics-db`)
-- `_headers` — security headers (CSP, X-Frame-Options, Permissions-Policy, same-origin CORS)
-- `functions/_middleware.js` — rate limiting (60 API requests/min per IP, via D1)
+```text
+.
+├── index.html            # About, Skills, Topics, Contact + rich metadata
+├── styles.css            # Dark theme, responsive layout
+├── app.js                # Front-end entry point (ES module)
+├── api.js                # Typed client for the Topics API
+├── _headers              # Security headers (CSP, X-Frame-Options, ...)
+├── wrangler.toml         # Pages config: nodejs_compat + D1 binding
+├── package.json          # Scripts, engines, devDependencies
+├── functions/
+│   ├── _middleware.js    # Rate limiting for all /api/* routes
+│   ├── api/              # Thin route handlers (topics, topic, like, comments, contact)
+│   └── lib/              # Shared modules: http, crypto, validate, tokens, rate-limit
+└── tests/                # node:test suites for the shared modules
+```
 
-## Security
+## Node.js standards
 
-- **Ownership tokens:** creating a topic returns a one-time edit token; only its
-  SHA-256 hash is stored. Edit and delete require the token in the
-  `X-Edit-Token` header, so strangers cannot edit or wipe other people's topics.
-  The front end keeps the token in localStorage and only shows Edit/Delete on
-  topics posted from that browser.
-- **One like per IP:** likes store a SHA-256 hash of the visitor IP with a
-  unique `(topic_id, ip_hash)` index, so like counts cannot be inflated.
-- **Rate limiting:** enforced in code (`functions/_middleware.js`) with a D1
-  table — 60 API requests per minute per IP, 429 beyond that. The Cloudflare
-  dashboard rule was not an option: the free plan's single rule slot is
-  already used by the "Leaked credential check" rule, so no upgrade was needed.
-- **Input validation:** server-side length limits on all fields, category
-  allow-list, numeric `id` checks, and clean 400s for malformed JSON.
-- **Parameterized queries everywhere** — no SQL injection. All rendered
-  content is HTML-escaped — no stored XSS. API responses allow only the
-  site's own origin (`Access-Control-Allow-Origin`), not `*`.
+- ES modules throughout (`"type": "module"`), Node 20+.
+- Backend uses Node.js APIs via the `nodejs_compat` compatibility flag
+  (`node:crypto` for hashing and constant-time token comparison).
+- Shared logic lives in `functions/lib/`; route handlers stay thin.
+- Tests use the built-in `node:test` runner — no test framework dependency.
+- Formatting with Prettier (`.prettierrc`).
+
+## Development
+
+```bash
+npm install     # install dev tools (Prettier, Wrangler)
+npm test        # run the test suites
+npm run check   # syntax-check every JavaScript file
+npm run format  # format with Prettier
+npm run dev     # local dev server (Wrangler Pages)
+npm run deploy  # deploy to Cloudflare Pages
+```
+
+## API
+
+| Route | Method | Description |
+| --- | --- | --- |
+| `/api/topics` | GET | List topics with like/comment counts |
+| `/api/topics` | POST | Create a topic (returns a one-time edit token) |
+| `/api/topic?id=…` | GET / PUT / DELETE | One topic; PUT/DELETE need the `X-Edit-Token` header |
+| `/api/like?id=…` | POST | Like a topic (one per IP) |
+| `/api/comments?topic_id=…` | GET / POST | List / add comments |
 
 ## Database
 
 Cloudflare D1 database `topics-db` (ID `f8f77342-c1ab-4233-8d3f-0b2adcad6fa6`),
 bound to the Pages project as variable `DB` in both Preview and Production.
 
-Tables: `topics`, `comments`, `likes` (created 2026-11-30 via the D1 console).
+Tables: `topics`, `comments`, `likes`, `rate_limits` (created lazily by the
+middleware). The schema lives in `migrations/` in the local working copy.
+
+## Security
+
+- **Ownership tokens:** creating a topic returns a one-time edit token; only its
+  SHA-256 hash is stored. Edit and delete require the token in the
+  `X-Edit-Token` header, compared in constant time, so strangers cannot edit
+  or wipe other people's topics. The front end keeps the token in localStorage
+  and only shows Edit/Delete on topics posted from that browser.
+- **One like per IP:** likes store a SHA-256 hash of the visitor IP with a
+  unique `(topic_id, ip_hash)` index, so like counts cannot be inflated.
+- **Rate limiting:** enforced in code (`functions/lib/rate-limit.js`) — 60 API
+  requests per minute per IP, 429 beyond that. The Cloudflare dashboard rule
+  was not an option: the free plan's single rule slot is already used by the
+  "Leaked credential check" rule, so no upgrade was needed.
+- **Input validation:** server-side length limits on all fields, category
+  allow-list, numeric `id` checks, and clean 400s for malformed JSON.
+- **Parameterized queries everywhere** — no SQL injection. All rendered
+  content is HTML-escaped — no stored XSS. API responses allow only the
+  site's own origin (`Access-Control-Allow-Origin`), not `*`.
 
 ## Deploy
 
