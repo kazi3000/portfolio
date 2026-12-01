@@ -34,6 +34,21 @@ function dropToken(id) {
   localStorage.setItem("topic-edit-tokens", JSON.stringify(tokens));
 }
 
+// Topics this browser has already liked (server also dedups by hashed IP,
+// but IPv6 addresses rotate, so this stops double-likes for real visitors).
+function getLiked() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem("topic-liked") || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+function markLiked(id) {
+  const liked = getLiked();
+  liked.add(String(id));
+  localStorage.setItem("topic-liked", JSON.stringify([...liked]));
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -80,7 +95,7 @@ function renderTopics() {
       <p class="topic-meta">${esc(t.category)} · by ${esc(t.author)} · ${new Date(t.created_at + "Z").toLocaleString()}</p>
       <p>${esc(t.body)}</p>
       <div class="topic-actions">
-        <button class="btn btn-small" data-action="like">♥ ${t.like_count}</button>
+        <button class="btn btn-small" data-action="like" ${getLiked().has(String(t.id)) ? "disabled" : ""}>♥ ${t.like_count}</button>
         <button class="btn btn-small" data-action="toggle-comments">Comments (${t.comment_count})</button>
         ${getToken(t.id) ? `
         <button class="btn btn-small" data-action="edit">Edit</button>
@@ -121,7 +136,8 @@ listEl.addEventListener("click", async (e) => {
 
   try {
     if (action === "like") {
-      await api(`/api/like?id=${id}`, { method: "POST" });
+      const res = await api(`/api/like?id=${id}`, { method: "POST" });
+      if (res.liked) markLiked(id);
       await loadTopics();
     } else if (action === "delete") {
       if (!confirm("Delete this topic and its comments?")) return;
