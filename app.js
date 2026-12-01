@@ -11,6 +11,29 @@ const sortEl = document.getElementById("sort");
 
 let topics = [];
 
+// Edit tokens: returned once when a topic is created, kept in this browser
+// only, and sent back to prove ownership for edit/delete.
+function getTokens() {
+  try {
+    return JSON.parse(localStorage.getItem("topic-edit-tokens") || "{}");
+  } catch {
+    return {};
+  }
+}
+function saveToken(id, token) {
+  const tokens = getTokens();
+  tokens[String(id)] = token;
+  localStorage.setItem("topic-edit-tokens", JSON.stringify(tokens));
+}
+function getToken(id) {
+  return getTokens()[String(id)];
+}
+function dropToken(id) {
+  const tokens = getTokens();
+  delete tokens[String(id)];
+  localStorage.setItem("topic-edit-tokens", JSON.stringify(tokens));
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -59,8 +82,9 @@ function renderTopics() {
       <div class="topic-actions">
         <button class="btn btn-small" data-action="like">♥ ${t.like_count}</button>
         <button class="btn btn-small" data-action="toggle-comments">Comments (${t.comment_count})</button>
+        ${getToken(t.id) ? `
         <button class="btn btn-small" data-action="edit">Edit</button>
-        <button class="btn btn-small btn-danger" data-action="delete">Delete</button>
+        <button class="btn btn-small btn-danger" data-action="delete">Delete</button>` : ""}
       </div>
       <div class="comments" hidden></div>
     </article>`).join("");
@@ -73,11 +97,12 @@ document.getElementById("topic-form").addEventListener("submit", async (e) => {
   status.textContent = "Posting…";
   const data = Object.fromEntries(new FormData(e.target).entries());
   try {
-    await api("/api/topics", {
+    const created = await api("/api/topics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
+    if (created.edit_token) saveToken(created.id, created.edit_token);
     status.textContent = "Posted!";
     e.target.reset();
     await loadTopics();
@@ -100,7 +125,11 @@ listEl.addEventListener("click", async (e) => {
       await loadTopics();
     } else if (action === "delete") {
       if (!confirm("Delete this topic and its comments?")) return;
-      await api(`/api/topic?id=${id}`, { method: "DELETE" });
+      await api(`/api/topic?id=${id}`, {
+        method: "DELETE",
+        headers: { "X-Edit-Token": getToken(id) },
+      });
+      dropToken(id);
       await loadTopics();
     } else if (action === "edit") {
       const topic = topics.find((t) => String(t.id) === id);
@@ -115,7 +144,10 @@ listEl.addEventListener("click", async (e) => {
         const data = Object.fromEntries(new FormData(ev.target).entries());
         await api(`/api/topic?id=${id}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Edit-Token": getToken(id),
+          },
           body: JSON.stringify(data),
         });
         await loadTopics();

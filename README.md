@@ -21,6 +21,27 @@ AI agentic software development, data engineering.
 - `functions/api/comments.js` — GET / POST comments (by `?topic_id=`)
 - `functions/api/contact.js` — POST contact form
 - `wrangler.toml` — Cloudflare Pages config with the D1 binding (`DB` → `topics-db`)
+- `_headers` — security headers (CSP, X-Frame-Options, Permissions-Policy, same-origin CORS)
+- `functions/_middleware.js` — rate limiting (60 API requests/min per IP, via D1)
+
+## Security
+
+- **Ownership tokens:** creating a topic returns a one-time edit token; only its
+  SHA-256 hash is stored. Edit and delete require the token in the
+  `X-Edit-Token` header, so strangers cannot edit or wipe other people's topics.
+  The front end keeps the token in localStorage and only shows Edit/Delete on
+  topics posted from that browser.
+- **One like per IP:** likes store a SHA-256 hash of the visitor IP with a
+  unique `(topic_id, ip_hash)` index, so like counts cannot be inflated.
+- **Rate limiting:** enforced in code (`functions/_middleware.js`) with a D1
+  table — 60 API requests per minute per IP, 429 beyond that. The Cloudflare
+  dashboard rule was not an option: the free plan's single rule slot is
+  already used by the "Leaked credential check" rule, so no upgrade was needed.
+- **Input validation:** server-side length limits on all fields, category
+  allow-list, numeric `id` checks, and clean 400s for malformed JSON.
+- **Parameterized queries everywhere** — no SQL injection. All rendered
+  content is HTML-escaped — no stored XSS. API responses allow only the
+  site's own origin (`Access-Control-Allow-Origin`), not `*`.
 
 ## Database
 
