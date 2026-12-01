@@ -1,60 +1,152 @@
-// Portfolio starter — Kazi Hossain
-// Live GitHub projects + working contact form (via Cloudflare Pages Function).
+// Topics app — front end. All data lives in Cloudflare D1 via /api/topics.
 
-const GITHUB_USER = "kazi3000";
+const listEl = document.getElementById("topic-list");
+const searchEl = document.getElementById("search");
+const categoryEl = document.getElementById("category-filter");
+const sortEl = document.getElementById("sort");
 
-document.getElementById("year").textContent = new Date().getFullYear();
+let topics = [];
 
-// --- Live projects from the GitHub API ---
-async function loadRepos() {
-  const list = document.getElementById("repo-list");
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+async function loadTopics() {
   try {
-    const res = await fetch(
-      `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=12`
-    );
-    if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
-    const repos = await res.json();
-    const visible = repos.filter((r) => !r.fork);
-    if (!visible.length) {
-      list.innerHTML = `<p class="muted">No public repositories found yet.</p>`;
-      return;
-    }
-    list.innerHTML = visible
-      .map(
-        (r) => `
-        <article class="repo-card">
-          <h3><a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a></h3>
-          <p>${r.description ? r.description : "No description yet."}</p>
-          <p class="muted">${r.language ? r.language + " · " : ""}★ ${r.stargazers_count}</p>
-        </article>`
-      )
-      .join("");
+    topics = await api("/api/topics");
+    render();
   } catch (err) {
-    list.innerHTML = `<p class="muted">Could not load projects right now — see them at <a href="https://github.com/${GITHUB_USER}">github.com/${GITHUB_USER}</a>.</p>`;
+    listEl.innerHTML = `<p class="muted">Could not load topics. Is the database connected?</p>`;
   }
 }
 
-// --- Contact form (POSTs to the Cloudflare Pages Function at /api/contact) ---
-const form = document.getElementById("contact-form");
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+function filtered() {
+  const q = searchEl.value.trim().toLowerCase();
+  const cat = categoryEl.value;
+  let out = topics.filter((t) => {
+    const matchesQ = !q || t.title.toLowerCase().includes(q) || t.body.toLowerCase().includes(q);
+    const matchesCat = !cat || t.category === cat;
+    return matchesQ && matchesCat;
+  });
+  if (sortEl.value === "likes") out = [...out].sort((a, b) => b.like_count - a.like_count);
+  return out;
+}
+
+function render() {
+  const items = filtered();
+  if (!items.length) {
+    listEl.innerHTML = `<p class="muted">No topics yet — be the first to post one above.</p>`;
+    return;
+  }
+  listEl.innerHTML = items.map((t) => `
+    <article class="topic-card" data-id="${t.id}">
+      <h3>${esc(t.title)}</h3>
+      <p class="topic-meta">${esc(t.category)} · by ${esc(t.author)} · ${new Date(t.created_at + "Z").toLocaleString()}</p>
+      <p>${esc(t.body)}</p>
+      <div class="topic-actions">
+        <button class="btn btn-small" data-action="like">♥ ${t.like_count}</button>
+        <button class="btn btn-small" data-action="toggle-comments">Comments (${t.comment_count})</button>
+        <button class="btn btn-small" data-action="edit">Edit</button>
+        <button class="btn btn-small btn-danger" data-action="delete">Delete</button>
+      </div>
+      <div class="comments" hidden></div>
+    </article>`).join("");
+}
+
+// --- Post a new topic ---
+document.getElementById("topic-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
   const status = document.getElementById("form-status");
-  status.textContent = "Sending…";
-  const data = Object.fromEntries(new FormData(form).entries());
+  status.textContent = "Posting…";
+  const data = Object.fromEntries(new FormData(e.target).entries());
   try {
-    const res = await fetch("/api/contact", {
+    await api("/api/topics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    const out = await res.json();
-    if (!res.ok) throw new Error(out.error || "Send failed");
-    status.textContent = "Thanks! Your message was sent.";
-    form.reset();
+    status.textContent = "Posted!";
+    e.target.reset();
+    await loadTopics();
   } catch (err) {
-    status.textContent =
-      "Could not send just now — please email me directly instead.";
+    status.textContent = `Could not post: ${err.message}`;
   }
 });
 
-loadRepos();
+// --- Topic actions: like, comments, edit, delete ---
+listEl.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const card = e.target.closest(".topic-card");
+  const id = card.dataset.id;
+  const action = btn.dataset.action;
+
+  try {
+    if (action === "like") {
+      await api(`/api/like?id=${id}`, { method: "POST" });
+      await loadTopics();
+    } else if (action === "delete") {
+      if (!confirm("Delete this topic and its comments?")) return;
+      await api(`/api/topic?id=${id}`, { method: "DELETE" });
+      await loadTopics();
+    } else if (action === "edit") {
+      const topic = topics.find((t) => String(t.id) === id);
+      card.querySelector(".topic-actions").insertAdjacentHTML("afterend", `
+        <form class="edit-form">
+          <input name="title" value="${esc(topic.title)}" maxlength="120" required />
+          <textarea name="body" rows="3" maxlength="2000" required>${esc(topic.body)}</textarea>
+          <div><button class="btn btn-small" type="submit">Save</button></div>
+        </form>`);
+      card.querySelector(".edit-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        await api(`/api/topic?id=${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        await loadTopics();
+      });
+      btn.disabled = true;
+    } else if (action === "toggle-comments") {
+      const box = card.querySelector(".comments");
+      if (!box.hidden) { box.hidden = true; return; }
+      const comments = await api(`/api/comments?topic_id=${id}`);
+      box.innerHTML = (comments.length
+        ? comments.map((c) => `<p class="comment"><strong>${esc(c.author)}</strong>: ${esc(c.body)}</p>`).join("")
+        : `<p class="muted">No comments yet.</p>`) + `
+        <form class="comment-form">
+          <input name="body" placeholder="Write a comment…" maxlength="1000" required />
+          <button class="btn btn-small" type="submit">Comment</button>
+        </form>`;
+      box.hidden = false;
+      box.querySelector(".comment-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        await api(`/api/comments?topic_id=${id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, author: "Anonymous" }),
+        });
+        await loadTopics();
+      });
+    }
+  } catch (err) {
+    alert(`That didn't work: ${err.message}`);
+  }
+});
+
+searchEl.addEventListener("input", render);
+categoryEl.addEventListener("change", render);
+sortEl.addEventListener("change", render);
+
+loadTopics();

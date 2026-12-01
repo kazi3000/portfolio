@@ -1,2 +1,8 @@
 name = "portfolio"
-pages_build_output_dir = "."
+pages_build_config = { }
+compatibility_date = "2026-11-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "topics-db"
+database_id = "f8f77342-c1ab-4233-8d3f-0b2adcad6fa6"

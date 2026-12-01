@@ -3,86 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kazi Hossain — Technical Delivery Manager</title>
-  <meta name="description" content="Personal portfolio of Kazi Hossain — Technical Delivery Manager, Java developer, AI agentic software development, data engineering." />
+  <title>Topics — Post, Discuss, Explore</title>
+  <meta name="description" content="A topics posting app by Kazi Hossain — post topics, search, like, and comment. Data saved in Cloudflare D1." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
     <nav>
-      <a class="logo" href="#">Kazi Hossain</a>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+      <a class="logo" href="#">Topics</a>
+      <div class="search-box">
+        <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics" />
+      </div>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Kazi Hossain</h1>
-      <p class="tagline">Technical Delivery Manager · Java Developer · AI Agentic Software Development</p>
-      <p class="intro">I build custom Java solutions, lead delivery teams, and work with AI agentic development, data engineering, and cloud-native platforms.</p>
-      <div class="hero-links">
-        <a class="btn" href="#projects">View Projects</a>
-        <a class="btn btn-ghost" href="#contact">Get in Touch</a>
-      </div>
+      <h1>Topics</h1>
+      <p class="tagline">Post a topic. Start a discussion. Everything is saved in the database.</p>
     </section>
 
-    <section id="about">
-      <h2>About</h2>
-      <p>Technical Delivery Manager at Deloitte since 2015, with earlier development work at Barclays, LeanLogistics, and MGH Group. BSc in Computer Science from Independent University Bangladesh (2000–2004), minor in Management MIS.</p>
-      <p>I focus on Java technology custom solutions using AI agentic software development, data engineering and data analysis with data warehousing technology and architecture (Informatica), and software development in cloud-native environments like AWS and Google Cloud.</p>
-    </section>
-
-    <section id="skills">
-      <h2>Skills</h2>
-      <ul class="skills-list">
-        <li>Java</li>
-        <li>AI Agentic Development</li>
-        <li>Data Engineering</li>
-        <li>Data Warehousing</li>
-        <li>Informatica</li>
-        <li>AWS</li>
-        <li>Google Cloud</li>
-        <li>Technical Delivery</li>
-      </ul>
-    </section>
-
-    <section id="projects">
-      <h2>Projects</h2>
-      <p class="muted">Live from GitHub — updates automatically when I push new work.</p>
-      <div id="repo-list" class="repo-grid">
-        <p class="muted">Loading projects…</p>
-      </div>
-      <noscript><p class="muted">Enable JavaScript to see live GitHub projects, or visit <a href="https://github.com/kazi3000">github.com/kazi3000</a>.</p></noscript>
-    </section>
-
-    <section id="contact">
-      <h2>Contact</h2>
-      <form id="contact-form">
+    <section id="new-topic">
+      <h2>Post a Topic</h2>
+      <form id="topic-form">
         <label>
-          Name
-          <input type="text" name="name" required />
+          Title
+          <input type="text" name="title" maxlength="120" required />
         </label>
         <label>
-          Email
-          <input type="email" name="email" required />
+          Category
+          <select name="category">
+            <option>General</option>
+            <option>Technology</option>
+            <option>Programming</option>
+            <option>Career</option>
+            <option>Ideas</option>
+            <option>Other</option>
+          </select>
         </label>
         <label>
-          Message
-          <textarea name="message" rows="5" required></textarea>
+          Your name
+          <input type="text" name="author" maxlength="60" placeholder="Anonymous" />
         </label>
-        <button class="btn" type="submit">Send Message</button>
+        <label>
+          Details
+          <textarea name="body" rows="4" maxlength="2000" required></textarea>
+        </label>
+        <button class="btn" type="submit">Post Topic</button>
         <p id="form-status" class="muted" role="status"></p>
       </form>
+    </section>
+
+    <section id="topics">
+      <h2>All Topics</h2>
+      <div class="filters">
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="">All categories</option>
+          <option>General</option>
+          <option>Technology</option>
+          <option>Programming</option>
+          <option>Career</option>
+          <option>Ideas</option>
+          <option>Other</option>
+        </select>
+        <select id="sort" aria-label="Sort topics">
+          <option value="newest">Newest first</option>
+          <option value="likes">Most liked</option>
+        </select>
+      </div>
+      <div id="topic-list" class="topic-list">
+        <p class="muted">Loading topics…</p>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p>© <span id="year"></span> Kazi Hossain · <a href="https://kazihossain.is-a.dev">kazihossain.is-a.dev</a> · <a href="https://github.com/kazi3000">GitHub</a></p>
+    <p>Topics by Kazi Hossain · Data stored in Cloudflare D1</p>
   </footer>
 
   <script src="app.js"></script>

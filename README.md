@@ -1,40 +1,32 @@
-# Portfolio — Kazi Hossain
+# Topics — Post, Discuss, Explore
 
-Personal portfolio starter, built from scratch. Static site with dynamic
-features, ready to deploy on **Cloudflare Pages (free plan)**.
+A topics posting app by Kazi Hossain. Post topics, search and filter them,
+like them, comment on them, edit or delete them — all data saved in a
+**Cloudflare D1** database.
 
 ## What's inside
 
-- `index.html` — hero, about, skills, live projects, contact form
+- `index.html` — post form, search, category filter, sort, topic list
 - `styles.css` — dark theme, responsive layout
-- `app.js` — loads public GitHub repos live from the GitHub API and submits
-  the contact form
-- `functions/api/contact.js` — Cloudflare Pages Function that receives the
-  contact form (wire up your email service of choice where marked TODO)
-- `wrangler.toml` — Cloudflare Pages project config
+- `app.js` — talks to the API: list, post, like, comment, edit, delete
+- `functions/api/topics.js` — GET list / POST create
+- `functions/api/topic.js` — GET one / PUT edit / DELETE topic (by `?id=`)
+- `functions/api/like.js` — POST a like (by `?id=`)
+- `functions/api/comments.js` — GET / POST comments (by `?topic_id=`)
+- `functions/api/contact.js` — leftover from the portfolio starter (unused)
+- `wrangler.toml` — Cloudflare Pages config with the D1 binding
 
-## Deploy on Cloudflare Pages (free)
+## Database
 
-1. Push this repo to GitHub.
-2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**.
-3. Pick this repository. Framework preset: **None**. Build command: *(leave empty)*.
-   Output directory: `/` (root).
-4. Deploy. Your site is live at `https://portfolio.pages.dev`.
-5. Add a custom domain in Pages settings — e.g. `kazihossain.is-a.dev`.
+Cloudflare D1 database `topics-db`, bound to the Pages project as variable `DB`.
 
-## Local preview
+Tables: `topics`, `comments`, `likes`. They already exist in the `topics-db`
+database (created 2026-11-30 via the D1 console in the Cloudflare dashboard).
+The schema is:
 
-Just open `index.html` in a browser, or serve the folder:
+## Deploy
 
-```bash
-npx serve .
-```
-
-Note: the contact form posts to `/api/contact`, which only works once the
-site is deployed on Cloudflare Pages (or run locally with `npx wrangler pages dev .`).
-
-## Customize
-
-- Edit the About text and skills in `index.html`.
-- Change `GITHUB_USER` in `app.js` if the GitHub username changes.
-- Style it your way in `styles.css`.
+Already deployed on Cloudflare Pages — every push to `main` redeploys
+automatically. To set it up from scratch: connect this repo in
+Workers & Pages, framework preset None, no build command, output directory `/`,
+and add the D1 binding `DB` → `topics-db` in the project settings.
