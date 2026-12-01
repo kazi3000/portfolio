@@ -1,5 +1,9 @@
-// Topics app — front end. All data lives in Cloudflare D1 via /api/topics.
+// Portfolio of Kazi Hossain — About, Skills, Topics (database-backed), Contact.
+// Topics live in Cloudflare D1 via /api/topics. Contact form posts to /api/contact.
 
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// ---------- Topics ----------
 const listEl = document.getElementById("topic-list");
 const searchEl = document.getElementById("search");
 const categoryEl = document.getElementById("category-filter");
@@ -23,13 +27,13 @@ async function api(path, options) {
 async function loadTopics() {
   try {
     topics = await api("/api/topics");
-    render();
+    renderTopics();
   } catch (err) {
     listEl.innerHTML = `<p class="muted">Could not load topics. Is the database connected?</p>`;
   }
 }
 
-function filtered() {
+function filteredTopics() {
   const q = searchEl.value.trim().toLowerCase();
   const cat = categoryEl.value;
   let out = topics.filter((t) => {
@@ -41,8 +45,8 @@ function filtered() {
   return out;
 }
 
-function render() {
-  const items = filtered();
+function renderTopics() {
+  const items = filteredTopics();
   if (!items.length) {
     listEl.innerHTML = `<p class="muted">No topics yet — be the first to post one above.</p>`;
     return;
@@ -65,7 +69,7 @@ function render() {
 // --- Post a new topic ---
 document.getElementById("topic-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const status = document.getElementById("form-status");
+  const status = document.getElementById("topic-form-status");
   status.textContent = "Posting…";
   const data = Object.fromEntries(new FormData(e.target).entries());
   try {
@@ -145,8 +149,31 @@ listEl.addEventListener("click", async (e) => {
   }
 });
 
-searchEl.addEventListener("input", render);
-categoryEl.addEventListener("change", render);
-sortEl.addEventListener("change", render);
+searchEl.addEventListener("input", renderTopics);
+categoryEl.addEventListener("change", renderTopics);
+sortEl.addEventListener("change", renderTopics);
 
 loadTopics();
+
+// ---------- Contact form (POSTs to the Cloudflare Pages Function at /api/contact) ----------
+const form = document.getElementById("contact-form");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.getElementById("form-status");
+  status.textContent = "Sending…";
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || "Send failed");
+    status.textContent = "Thanks! Your message was sent.";
+    form.reset();
+  } catch (err) {
+    status.textContent =
+      "Could not send just now — please email me directly instead.";
+  }
+});
