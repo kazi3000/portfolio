@@ -5,6 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kazi Hossain — Technical Delivery Manager</title>
   <meta name="description" content="Personal portfolio of Kazi Hossain — Technical Delivery Manager, Java developer, AI agentic software development, data engineering. Topics are saved in a Cloudflare D1 database." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="author" content="Kazi Hossain" />
+  <link rel="canonical" href="https://portfolio-5yp.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kazi Hossain — Technical Delivery Manager" />
+  <meta property="og:description" content="Technical Delivery Manager · Java Developer · AI Agentic Software Development. Post and discuss topics, saved in a database." />
+  <meta property="og:url" content="https://portfolio-5yp.pages.dev/" />
+  <meta property="og:site_name" content="Kazi Hossain" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Kazi Hossain — Technical Delivery Manager" />
+  <meta name="twitter:description" content="Technical Delivery Manager · Java Developer · AI Agentic Software Development. Post and discuss topics, saved in a database." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Kazi Hossain",
+    "jobTitle": "Technical Delivery Manager",
+    "url": "https://portfolio-5yp.pages.dev/",
+    "sameAs": [
+      "https://github.com/kazi3000",
+      "https://kazihossain.is-a.dev"
+    ],
+    "knowsAbout": ["Java", "AI Agentic Software Development", "Data Engineering", "Data Warehousing", "Informatica", "AWS", "Google Cloud"]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -74,7 +99,7 @@
         </label>
         <label>
           Your name
-          <input type="text" name="author" maxlength="60" placeholder="Anonymous" />
+          <input type="text" name="author" maxlength="60" placeholder="Anonymous" autocomplete="nickname" />
         </label>
         <label>
           Details
@@ -113,11 +138,11 @@
       <form id="contact-form">
         <label>
           Name
-          <input type="text" name="name" required />
+          <input type="text" name="name" required autocomplete="name" />
         </label>
         <label>
           Email
-          <input type="email" name="email" required />
+          <input type="email" name="email" required autocomplete="email" inputmode="email" />
         </label>
         <label>
           Message
