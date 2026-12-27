@@ -182,22 +182,15 @@
 
     <section id="contact" class="reveal">
       <h2>Contact</h2>
-      <form id="contact-form">
-        <label>
-          Name
-          <input type="text" name="name" required autocomplete="name" />
-        </label>
-        <label>
-          Email
-          <input type="email" name="email" required autocomplete="email" inputmode="email" />
-        </label>
-        <label>
-          Message
-          <textarea name="message" rows="5" required></textarea>
-        </label>
-        <button class="btn" type="submit">Send Message</button>
-        <p id="form-status" class="muted" role="status"></p>
-      </form>
+      <p class="muted">Chat with Kazi's assistant — it will collect your details and pass your message to Kazi.</p>
+      <div id="contact-agent" class="agent" aria-label="Contact assistant">
+        <div id="agent-log" class="agent-log" role="log" aria-live="polite" aria-label="Conversation with Kazi's assistant"></div>
+        <div id="agent-controls" class="agent-controls"></div>
+        <noscript>
+          <p>JavaScript is off, so the assistant can't run. Please email
+            <a href="mailto:kazi.hossain.dev@gmail.com">kazi.hossain.dev@gmail.com</a> directly.</p>
+        </noscript>
+      </div>
     </section>
   </main>
 

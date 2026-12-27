@@ -1,5 +1,5 @@
 {
-  "description": "Personal portfolio of Kazi Hossain with database-backed Topics, deployed on Cloudflare Pages (free plan).",
+  "description": "Personal portfolio of Kazi Hossain with a guided contact agent, deployed on Cloudflare Pages (free plan).",
   "devDependencies": {
     "prettier": "^3.4.2",
     "wrangler": "^3.99.0"
@@ -11,7 +11,7 @@
   "name": "portfolio",
   "private": true,
   "scripts": {
-    "check": "node --check api.js && node --check app.js && node --check functions/api/topics.js && node --check functions/api/topic.js && node --check functions/api/like.js && node --check functions/api/comments.js && node --check functions/_middleware.js && node --check functions/lib/http.js && node --check functions/lib/crypto.js && node --check functions/lib/validate.js && node --check functions/lib/tokens.js && node --check functions/lib/rate-limit.js && node --check functions/api/contact.js && node --check functions/api/contact-inbox.js && node --check functions/lib/contact.js",
+    "check": "node --check app.js",
     "deploy": "wrangler pages deploy",
     "dev": "wrangler pages dev",
     "format": "prettier --write .",
