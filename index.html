@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kazi Hossain — Delivery Architect • Senior Software Engineer</title>
-  <meta name="description" content="Personal portfolio of Kazi Hossain — Delivery Architect and Senior Software Engineer in Orlando, FL. AI agentic software development, Java microservices, cloud-native delivery. Topics are saved in a Cloudflare D1 database." />
+  <meta name="description" content="Personal portfolio of Kazi Hossain — Delivery Architect and Senior Software Engineer in Orlando, FL. AI agentic software development, Java microservices, cloud-native delivery." />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fc" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2338bdf8%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23818cf8%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230f172a%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2742%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2726%27%20font-weight%3D%27700%27%20fill%3D%27url%28%23g%29%27%20text-anchor%3D%27middle%27%3EKH%3C/text%3E%3C/svg%3E" />
@@ -45,7 +45,6 @@
         <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#skills">Skills</a></li>
-          <li><a href="#topics">Topics</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">☀ Light</button>
@@ -60,7 +59,7 @@
       <p class="tagline">Delivery Architect · Senior Software Engineer · Java Custom Solutions · AI Agentic Software Development · Cloud, Data &amp; Integration</p>
       <p class="intro">Delivery Architect and senior software engineer in Orlando, FL, with 20+ years across government, financial services, logistics, and ERP. At Deloitte since 2015 — currently Delivery Architect (Product Manager / Scrum Master) for the U.S. Department of Veterans Affairs; previously at the IRS, managing 23+ Java microservices on OpenShift Kubernetes handling approximately 10 billion API calls per year. Earlier at Barclays, built order-management software used globally by an estimated 100,000+ professional traders on NYSE and Nasdaq.</p>
       <div class="hero-links">
-        <a class="btn" href="#topics">View Topics</a>
+        <a class="btn" href="#about">About Me</a>
         <a class="btn btn-ghost" href="#contact">Get in Touch</a>
       </div>
     </section>
@@ -115,62 +114,6 @@
       </ul>
     </section>
 
-    <section id="topics" class="reveal">
-      <h2>Topics</h2>
-      <p class="muted">Post a topic, search, like, and discuss — everything is saved in the database.</p>
-
-      <form id="topic-form">
-        <h3>Post a Topic</h3>
-        <label>
-          Title
-          <input type="text" name="title" maxlength="120" required />
-        </label>
-        <label>
-          Category
-          <select name="category">
-            <option>General</option>
-            <option>Technology</option>
-            <option>Programming</option>
-            <option>Career</option>
-            <option>Ideas</option>
-            <option>Other</option>
-          </select>
-        </label>
-        <label>
-          Your name
-          <input type="text" name="author" maxlength="60" placeholder="Anonymous" autocomplete="nickname" />
-        </label>
-        <label>
-          Details
-          <textarea name="body" rows="4" maxlength="2000" required></textarea>
-        </label>
-        <button class="btn" type="submit">Post Topic</button>
-        <p id="topic-form-status" class="muted" role="status"></p>
-      </form>
-
-      <div class="search-box">
-        <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics" />
-      </div>
-      <div class="filters">
-        <select id="category-filter" aria-label="Filter by category">
-          <option value="">All categories</option>
-          <option>General</option>
-          <option>Technology</option>
-          <option>Programming</option>
-          <option>Career</option>
-          <option>Ideas</option>
-          <option>Other</option>
-        </select>
-        <select id="sort" aria-label="Sort topics">
-          <option value="newest">Newest first</option>
-          <option value="likes">Most liked</option>
-        </select>
-      </div>
-      <div id="topic-list" class="topic-list">
-        <p class="muted">Loading topics…</p>
-      </div>
-      <noscript><p class="muted">Enable JavaScript to post and view topics.</p></noscript>
-    </section>
 
     <section id="contact" class="reveal">
       <h2>Contact</h2>

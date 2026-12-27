@@ -12,17 +12,17 @@ and deployed on Cloudflare Pages (free plan).
 
 - **About** — Delivery Architect at Deloitte since 2015 (VA, IRS, North Dakota, Michigan), Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004; Orlando, FL
 - **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
-- **Topics** — replaces the old Projects section: post topics, search and filter them, like them, comment on them, edit or delete them. All data is saved in a **Cloudflare D1** database (`topics-db`), not in the browser.
+- **Topics UI removed (Dec 26, 2026)** — at Kazi's request the Topics nav/section was removed from the page (UI only, reversible). Backend routes (`/api/topics`, `/api/topic`, `/api/like`, `/api/comments`), D1 data, and `api.js` are retained for possible restore; no data was deleted.
 - **Contact** — form posts to `/api/contact`, which validates and stores messages in the D1 `contact_messages` table. Muse polls the token-protected `/api/contact-inbox` endpoint (Bearer `CONTACT_INBOX_TOKEN` Pages env var) and alerts Kazi; a WhatsApp notify hook will be added in `contact.js` after a provider is activated
 
 ## Project structure
 
 ```text
 .
-├── index.html            # About, Skills, Topics, Contact + rich metadata
+├── index.html            # About, Skills, Contact + rich metadata
 ├── styles.css            # Dark theme, responsive layout
 ├── app.js                # Front-end entry point (ES module)
-├── api.js                # Typed client for the Topics API
+├── api.js                # Typed client for the Topics API (retained; UI removed)
 ├── _headers              # Security headers (CSP, X-Frame-Options, ...)
 ├── wrangler.toml         # Pages config: nodejs_compat + D1 binding
 ├── package.json          # Scripts, engines, devDependencies
