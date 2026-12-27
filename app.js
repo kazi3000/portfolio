@@ -260,7 +260,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
           message: answers.message,
           ...metadata,
           _replyto: answers.email,
-          _subject: "New contact message from kazihossain.is-a.dev",
+          _subject: `New contact message from ${location.hostname}`,
           _template: "table",
           _captcha: "false",
         }),
@@ -277,7 +277,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
         const p = document.createElement("p");
         const a = document.createElement("a");
         a.href = "mailto:kazi.hossain.dev@gmail.com?subject=" +
-          encodeURIComponent("Contact from kazihossain.is-a.dev") +
+          encodeURIComponent(`Contact from ${location.hostname}`) +
           "&body=" + encodeURIComponent(
             `Name: ${answers.name}\nEmail: ${answers.email}\n\nMessage or opportunity:\n${answers.message}`);
         a.textContent = "Email Kazi directly instead";

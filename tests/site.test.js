@@ -117,3 +117,9 @@ test("resume PDF download button in hero links to the PDF", () => {
   assert.match(html, /aria-label="Download Kazi Hossain's resume as PDF"/);
   assert.equal(existsSync(new URL("../kazi-hossain-resume.pdf", import.meta.url)), true);
 });
+
+test("contact subjects use the visitor's domain, not a hardcoded one", () => {
+  assert.match(app, /_subject: `New contact message from \$\{location\.hostname\}`/);
+  assert.match(app, /encodeURIComponent\(`Contact from \$\{location\.hostname\}`\)/);
+  assert.doesNotMatch(app, /contact message from kazihossain|Contact from kazihossain/);
+});
