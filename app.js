@@ -63,6 +63,15 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const delay = reduced ? 0 : 550;
   const answers = {};
+  // The agent sits in the Contact section at the page end. Until the visitor
+  // actually interacts with it, never scroll to it or steal focus — otherwise
+  // the greeting on page load yanks the page to the bottom instead of the top.
+  let engaged = false;
+  for (const el of [log, controls]) {
+    for (const type of ["pointerdown", "keydown", "focusin"]) {
+      el.addEventListener(type, () => { engaged = true; }, { once: true });
+    }
+  }
   const emailOk = (v) =>
     v.length <= 200 &&
     /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(v) &&
@@ -75,7 +84,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     p.textContent = text;
     div.appendChild(p);
     log.appendChild(div);
-    div.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+    if (engaged) div.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
     return div;
   }
 
@@ -118,7 +127,8 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     row.addEventListener("submit", (event) => {
       event.preventDefault();
       const value = input.value.trim();
-      if (!value) { input.focus(); return; }
+      engaged = true;
+      if (!value) { if (engaged) input.focus(); return; }
       const problem = validate ? validate(value) : null;
       if (problem) {
         bubble("user", value);
@@ -129,7 +139,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       onAnswer(value);
     });
     controls.appendChild(row);
-    input.focus();
+    if (engaged) input.focus();
   }
 
 
@@ -189,7 +199,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       });
       actions.append(send, restart);
       controls.append(card, actions);
-      send.focus();
+      if (engaged) send.focus();
     });
   }
 

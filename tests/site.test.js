@@ -123,3 +123,17 @@ test("contact subjects use the visitor's domain, not a hardcoded one", () => {
   assert.match(app, /encodeURIComponent\(`Contact from \$\{location\.hostname\}`\)/);
   assert.doesNotMatch(app, /contact message from kazihossain|Contact from kazihossain/);
 });
+
+test("contact agent does not scroll or steal focus before user interaction", () => {
+  // Page must load at the top: greeting bubble / first input must not
+  // scrollIntoView or autofocus until the visitor engages the agent.
+  assert.match(app, /let engaged = false/);
+  assert.match(app, /"pointerdown", "keydown", "focusin"/);
+  assert.match(app, /if \(engaged\) div\.scrollIntoView/);
+  assert.match(app, /if \(engaged\) input\.focus\(\)/);
+  assert.match(app, /if \(engaged\) send\.focus\(\)/);
+  // No unguarded scroll/focus calls remain.
+  assert.doesNotMatch(app, /^\s+div\.scrollIntoView/m);
+  assert.doesNotMatch(app, /^\s+input\.focus\(\)/m);
+  assert.doesNotMatch(app, /^\s+send\.focus\(\)/m);
+});
