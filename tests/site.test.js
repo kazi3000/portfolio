@@ -101,3 +101,12 @@ test("SEO bundle: zahidhossain.com canonical, robots, sitemap, www redirect, HST
   assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
   assert.doesNotMatch(headers, /preload/);
 });
+
+test("CSP allows Cloudflare Web Analytics beacon, other directives preserved", () => {
+  const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+  assert.match(headers, /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(headers, /connect-src 'self' https:\/\/formsubmit\.co https:\/\/cloudflareinsights\.com;/);
+  assert.match(headers, /frame-ancestors 'none'/);
+  assert.match(headers, /X-Frame-Options: DENY/);
+  assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
+});
