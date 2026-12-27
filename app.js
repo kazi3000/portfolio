@@ -52,7 +52,12 @@
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-// ---------- Contact form (POSTs to the Cloudflare Pages Function at /api/contact) ----------
+// ---------- Contact form ----------
+// 1) POST /api/contact (Cloudflare Pages Function): validation + D1 storage.
+// 2) On success, POST FormSubmit from the browser so the message is emailed
+//    to Muse Mail and Muse can alert Kazi. This must run client-side:
+//    FormSubmit does not deliver server-side (Worker/datacenter) requests.
+//    Email failure still shows success — the message is stored in D1.
 const form = document.getElementById("contact-form");
 if (form) form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -67,6 +72,23 @@ if (form) form.addEventListener("submit", async (event) => {
     });
     const out = await res.json();
     if (!res.ok) throw new Error(out.error || "Send failed");
+    try {
+      const mail = await fetch("https://formsubmit.co/ajax/casper24@muse.ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          message: data.message,
+          _subject: "New contact message from kazihossain.is-a.dev",
+          _template: "table",
+          _captcha: "false",
+        }),
+      });
+      if (!mail.ok) console.warn("contact email via formsubmit.co status:", mail.status);
+    } catch (err) {
+      console.warn("contact email via formsubmit.co failed:", err?.name || "error");
+    }
     status.textContent = "Thanks! Your message was sent.";
     form.reset();
   } catch {
