@@ -204,6 +204,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
           name: answers.name,
           email: answers.email,
           message: answers.message,
+          _replyto: answers.email,
           _subject: "New contact message from kazihossain.is-a.dev",
           _template: "table",
           _captcha: "false",
