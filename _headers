@@ -4,4 +4,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Access-Control-Allow-Origin: https://portfolio-5yp.pages.dev
+  Access-Control-Allow-Origin: https://kazihossain.is-a.dev

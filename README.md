@@ -8,6 +8,8 @@ and deployed on Cloudflare Pages (free plan).
 
 ## Sections
 
+- **Design** — Premium visual redesign (Dec 26, 2026): gradient hero, glass cards, reveal-on-scroll, and a persisted light/dark theme toggle (dark default, respects `prefers-color-scheme`); no external fonts or assets.
+
 - **About** — Delivery Architect at Deloitte since 2015 (VA, IRS, North Dakota, Michigan), Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004; Orlando, FL
 - **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
 - **Topics** — replaces the old Projects section: post topics, search and filter them, like them, comment on them, edit or delete them. All data is saved in a **Cloudflare D1** database (`topics-db`), not in the browser.
