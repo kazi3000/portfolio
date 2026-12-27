@@ -1,7 +1,7 @@
 /**
  * Portfolio of Kazi Hossain — front-end entry point (ES module).
  * Theme toggle, reveal-on-scroll, and guided contact agent.
- * (Topics UI removed 2026-12-26; backend API/data retained for possible restore.)
+ * (Topics and all D1 functionality deleted 2026-12-26.)
  */
 
 // ---------- Theme (dark default, light toggle, persisted) ----------
@@ -63,9 +63,10 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const delay = reduced ? 0 : 550;
   const answers = {};
-  const TOPICS = ["Job opportunity", "Consulting", "Project", "Other"];
-  const TIMELINES = ["ASAP", "This month", "Flexible", "Just exploring"];
-  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const emailOk = (v) =>
+    v.length <= 200 &&
+    /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(v) &&
+    /\.[A-Za-z]{2,}$/.test(v);
 
   function bubble(who, text) {
     const div = document.createElement("div");
@@ -131,29 +132,12 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     input.focus();
   }
 
-  function askChips(options, onAnswer) {
-    controls.replaceChildren();
-    const wrap = document.createElement("div");
-    wrap.className = "agent-chips";
-    wrap.setAttribute("role", "group");
-    wrap.setAttribute("aria-label", "Choose one");
-    for (const option of options) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "agent-chip";
-      chip.textContent = option;
-      chip.addEventListener("click", () => { bubble("user", option); onAnswer(option); });
-      wrap.appendChild(chip);
-    }
-    controls.appendChild(wrap);
-    wrap.querySelector("button")?.focus();
-  }
 
   function stepName() {
     assistantSay("What's your name?", () =>
       askText({
         label: "Your name", autocomplete: "name", placeholder: "e.g. Alex Smith",
-        validate: (v) => (v.length > 100 ? "That name looks a bit long — could you shorten it?" : null),
+        validate: (v) => (v.length < 2 ? "Could you share your name? At least 2 characters, please." : v.length > 100 ? "That name looks a bit long — could you shorten it?" : null),
         onAnswer: (v) => { answers.name = v; stepEmail(); },
       }));
   }
@@ -162,23 +146,15 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       askText({
         label: "Your email", type: "email", autocomplete: "email", inputmode: "email",
         placeholder: "you@example.com",
-        validate: (v) => (emailOk(v) && v.length <= 200 ? null : "Hmm, that email doesn't look quite right. Could you check it and try again?"),
-        onAnswer: (v) => { answers.email = v; stepTopic(); },
+        validate: (v) => (emailOk(v) ? null : "Hmm, that email doesn't look quite right. Could you check it and try again?"),
+        onAnswer: (v) => { answers.email = v; stepMessage(); },
       }));
   }
-  function stepTopic() {
-    assistantSay("What is this about?", () =>
-      askChips(TOPICS, (v) => { answers.topic = v; stepTimeline(); }));
-  }
-  function stepTimeline() {
-    assistantSay("What's your timeline?", () =>
-      askChips(TIMELINES, (v) => { answers.timeline = v; stepMessage(); }));
-  }
   function stepMessage() {
-    assistantSay("Tell me a bit more — what would you like Kazi to know?", () =>
+    assistantSay("What's the message or opportunity? Share as much detail as you like — role, project, timeline, anything relevant.", () =>
       askText({
-        label: "Your message", type: "textarea", placeholder: "A few sentences is perfect…",
-        validate: (v) => (v.length > 5000 ? "That's quite long — could you keep it under 5,000 characters?" : null),
+        label: "Message or opportunity", type: "textarea", placeholder: "A few sentences is perfect…",
+        validate: (v) => (v.length < 10 ? "Could you add a little more detail? At least 10 characters helps Kazi understand." : v.length > 5000 ? "That's quite long — could you keep it under 5,000 characters?" : null),
         onAnswer: (v) => { answers.message = v; stepSummary(); },
       }));
   }
@@ -191,8 +167,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       const dl = document.createElement("dl");
       for (const [term, value] of [
         ["Name", answers.name], ["Email", answers.email],
-        ["About", answers.topic], ["Timeline", answers.timeline],
-        ["Message", answers.message],
+        ["Message or opportunity", answers.message],
       ]) {
         const row = document.createElement("div");
         const dt = document.createElement("dt"); dt.textContent = term;
@@ -228,8 +203,6 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
         body: JSON.stringify({
           name: answers.name,
           email: answers.email,
-          topic: answers.topic,
-          timeline: answers.timeline,
           message: answers.message,
           _subject: "New contact message from kazihossain.is-a.dev",
           _template: "table",
@@ -250,7 +223,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
         a.href = "mailto:kazi.hossain.dev@gmail.com?subject=" +
           encodeURIComponent("Contact from kazihossain.is-a.dev") +
           "&body=" + encodeURIComponent(
-            `Name: ${answers.name}\nEmail: ${answers.email}\nAbout: ${answers.topic}\nTimeline: ${answers.timeline}\n\n${answers.message}`);
+            `Name: ${answers.name}\nEmail: ${answers.email}\n\nMessage or opportunity:\n${answers.message}`);
         a.textContent = "Email Kazi directly instead";
         p.appendChild(a);
         controls.appendChild(p);

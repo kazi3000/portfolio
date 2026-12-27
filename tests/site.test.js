@@ -11,13 +11,14 @@ test("guided contact agent is present, old form is gone", () => {
   assert.doesNotMatch(html, /id="contact-form"/);
 });
 
-test("agent collects structured fields and emails Muse Mail via FormSubmit", () => {
-  for (const chip of ["Job opportunity", "Consulting", "Project", "Other",
-                      "ASAP", "This month", "Flexible", "Just exploring"])
-    assert.ok(app.includes(chip), chip);
+test("agent collects name, valid email, message/opportunity and emails Muse Mail", () => {
+  assert.match(app, /What's your name\?/);
+  assert.match(app, /v\.length < 2/);
+  assert.match(app, /emailOk/);
+  assert.match(app, /What's the message or opportunity\?/);
+  assert.match(app, /v\.length < 10/);
   assert.match(app, /formsubmit\.co\/ajax\/casper24@muse\.ai/);
-  assert.match(app, /topic: answers\.topic/);
-  assert.match(app, /timeline: answers\.timeline/);
+  assert.doesNotMatch(app, /answers\.topic|answers\.timeline|askChips|agent-chip/);
 });
 
 test("no D1 / Topics backend remains", () => {
