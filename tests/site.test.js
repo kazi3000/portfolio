@@ -110,3 +110,10 @@ test("CSP allows Cloudflare Web Analytics beacon, other directives preserved", (
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
 });
+
+test("resume PDF download button in hero links to the PDF", () => {
+  assert.match(html, /href="\/kazi-hossain-resume\.pdf" download/);
+  assert.match(html, /Download Resume \(PDF\)/);
+  assert.match(html, /aria-label="Download Kazi Hossain's resume as PDF"/);
+  assert.equal(existsSync(new URL("../kazi-hossain-resume.pdf", import.meta.url)), true);
+});
