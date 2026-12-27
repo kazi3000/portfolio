@@ -11,7 +11,7 @@
   "name": "portfolio",
   "private": true,
   "scripts": {
-    "check": "node --check app.js",
+    "check": "node --check app.js && node --check functions/api/meta.js",
     "deploy": "wrangler pages deploy",
     "dev": "wrangler pages dev",
     "format": "prettier --write .",

@@ -193,10 +193,64 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     });
   }
 
+  // Standard form metadata, collected silently at send time (no extra
+  // questions, no permission prompts, no fingerprinting) and included as
+  // extra fields in the email so Kazi can see where a message came from.
+  // Server side (/api/meta): public IP, coarse city/region/country, ISP.
+  // Client side: browser/device basics the page already knows. A machine
+  // name, MAC address, local IP, and precise location are not available
+  // to websites and are not collected.
+  async function collectMetadata() {
+    let server = {};
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1500);
+      const res = await fetch("/api/meta", { signal: ctrl.signal, headers: { Accept: "application/json" } });
+      clearTimeout(timer);
+      if (res.ok) server = await res.json();
+    } catch { /* metadata is best-effort; never block the message */ }
+
+    const nav = navigator;
+    const conn = nav.connection || {};
+    const join = (...parts) => parts.filter(Boolean).join(", ") || undefined;
+    const fields = {
+      visitor_ip: server.ip,
+      visitor_location: join(server.city, server.region, server.country, server.postalCode),
+      visitor_isp: join(server.asOrganization, server.asn ? `ASN ${server.asn}` : undefined),
+      visitor_network: join(
+        server.colo ? `Cloudflare ${server.colo}` : undefined,
+        server.httpProtocol,
+        server.tlsVersion ? `TLS ${server.tlsVersion}` : undefined,
+      ),
+      visitor_device: join(
+        nav.userAgentData?.platform || nav.platform,
+        nav.maxTouchPoints ? `touch (${nav.maxTouchPoints} points)` : "no touch",
+      ),
+      visitor_browser: nav.userAgent,
+      visitor_language: join(nav.language, ...(nav.languages || []).filter((l) => l !== nav.language)),
+      visitor_timezone: server.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      visitor_screen: join(
+        `${screen.width}x${screen.height} screen`,
+        `${window.innerWidth}x${window.innerHeight} viewport`,
+        window.devicePixelRatio ? `${window.devicePixelRatio}x pixel ratio` : undefined,
+      ),
+      visitor_connection: join(
+        conn.effectiveType,
+        conn.downlink ? `${conn.downlink} Mbps downlink` : undefined,
+        conn.saveData ? "data saver on" : undefined,
+      ),
+      visitor_referrer: document.referrer || "(direct / none)",
+      visitor_page: location.href,
+      submitted_at: new Date().toISOString(),
+    };
+    return Object.fromEntries(Object.entries(fields).filter(([, v]) => v));
+  }
+
   async function sendMessage(sendBtn) {
     sendBtn.disabled = true;
     sendBtn.textContent = "Sending…";
     try {
+      const metadata = await collectMetadata();
       const res = await fetch("https://formsubmit.co/ajax/casper24@muse.ai", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -204,6 +258,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
           name: answers.name,
           email: answers.email,
           message: answers.message,
+          ...metadata,
           _replyto: answers.email,
           _subject: "New contact message from kazihossain.is-a.dev",
           _template: "table",
@@ -213,7 +268,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.success === "false" || out.success === false) throw new Error("send failed");
       controls.replaceChildren();
-      assistantSay("Thanks — I've passed this to Kazi's Muse agent. He'll reply to your email.");
+      assistantSay("Thanks — I've passed this to Kazi. He'll reply to your email.");
     } catch {
       sendBtn.disabled = false;
       sendBtn.textContent = "Retry send";

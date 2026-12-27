@@ -21,8 +21,68 @@ test("agent collects name, valid email, message/opportunity and emails Muse Mail
   assert.doesNotMatch(app, /answers\.topic|answers\.timeline|askChips|agent-chip/);
 });
 
-test("no D1 / Topics backend remains", () => {
-  assert.doesNotMatch(app, /\/api\//);
-  assert.equal(existsSync(new URL("../functions", import.meta.url)), false);
+test("no D1 / Topics backend remains; only the /api/meta function exists", () => {
+  assert.doesNotMatch(app, /\/api\/(topics|topic|like|comments|contact)/);
+  assert.equal(existsSync(new URL("../functions/api/meta.js", import.meta.url)), true);
+  assert.equal(existsSync(new URL("../functions/api/contact.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../api.js", import.meta.url)), false);
+});
+
+test("success text does not mention Muse or an agent", () => {
+  assert.match(app, /Thanks — I've passed this to Kazi\. He'll reply to your email\./);
+  assert.doesNotMatch(app, /Muse agent|Kazi's Muse/);
+});
+
+test("contact email silently includes standard visitor metadata fields", () => {
+  assert.match(app, /collectMetadata/);
+  assert.match(app, /fetch\("\/api\/meta"/);
+  assert.match(app, /AbortController/); // short timeout; never blocks the message
+  for (const field of [
+    "visitor_ip", "visitor_location", "visitor_isp", "visitor_network",
+    "visitor_device", "visitor_browser", "visitor_language",
+    "visitor_timezone", "visitor_screen", "visitor_connection",
+    "visitor_referrer", "visitor_page", "submitted_at",
+  ]) {
+    assert.match(app, new RegExp(field), field);
+  }
+  // No permission prompts / precise geolocation / fingerprinting.
+  assert.doesNotMatch(app, /geolocation|getCurrentPosition|canvas|AudioContext/);
+});
+
+test("/api/meta returns Cloudflare request metadata, no-store, no coordinates", async () => {
+  const { onRequestGet } = await import("../functions/api/meta.js");
+  const request = new Request("https://kazihossain.is-a.dev/api/meta", {
+    headers: {
+      "cf-connecting-ip": "203.0.113.7",
+      "user-agent": "TestBrowser/1.0",
+      "accept-language": "en-US",
+    },
+  });
+  request.cf = {
+    country: "US", region: "Florida", regionCode: "FL", city: "Orlando",
+    postalCode: "32801", timezone: "America/New_York", asn: 12345,
+    asOrganization: "Example ISP", colo: "MIA", httpProtocol: "HTTP/2",
+    tlsVersion: "TLSv1.3", latitude: "28.5", longitude: "-81.3",
+  };
+  const res = await onRequestGet({ request });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  const body = await res.json();
+  assert.equal(body.ip, "203.0.113.7");
+  assert.equal(body.city, "Orlando");
+  assert.equal(body.country, "US");
+  assert.equal(body.asOrganization, "Example ISP");
+  assert.equal(body.colo, "MIA");
+  assert.equal(body.userAgent, "TestBrowser/1.0");
+  assert.equal("latitude" in body, false);
+  assert.equal("longitude" in body, false);
+});
+
+test("/api/meta rejects cross-site browser calls", async () => {
+  const { onRequestGet } = await import("../functions/api/meta.js");
+  const request = new Request("https://kazihossain.is-a.dev/api/meta", {
+    headers: { "sec-fetch-site": "cross-site" },
+  });
+  const res = await onRequestGet({ request });
+  assert.equal(res.status, 403);
 });
