@@ -52,7 +52,14 @@ export async function emailToMuseMail({ name, email, message }) {
   try {
     const res = await fetch("https://formsubmit.co/ajax/casper24@muse.ai", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        // FormSubmit ties the activated form to the site origin; without
+        // these headers a server-side fetch is rejected/ignored.
+        Referer: "https://kazihossain.is-a.dev/",
+        Origin: "https://kazihossain.is-a.dev",
+      },
       body: JSON.stringify({
         name,
         email,
@@ -63,7 +70,14 @@ export async function emailToMuseMail({ name, email, message }) {
       }),
       signal: AbortSignal.timeout(5000),
     });
-    console.log("contact email via formsubmit.co status:", res.status);
+    let detail = "";
+    try {
+      const data = await res.json();
+      detail = `success=${data?.success} message=${String(data?.message || "").slice(0, 120)}`;
+    } catch {
+      detail = "non-json response";
+    }
+    console.log("contact email via formsubmit.co status:", res.status, detail);
   } catch (err) {
     console.log("contact email via formsubmit.co failed:", err?.name || "error");
   }
