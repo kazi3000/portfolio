@@ -137,3 +137,22 @@ test("contact agent does not scroll or steal focus before user interaction", () 
   assert.doesNotMatch(app, /^\s+input\.focus\(\)/m);
   assert.doesNotMatch(app, /^\s+send\.focus\(\)/m);
 });
+
+test("assets are versioned and HTML/JS/CSS revalidate so fixes reach visitors immediately", () => {
+  assert.match(html, /href="styles\.css\?v=20261226b"/);
+  assert.match(html, /src="app\.js\?v=20261226b"/);
+  assert.doesNotMatch(html, /href="styles\.css"/);
+  assert.doesNotMatch(html, /src="app\.js"/);
+  const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+  for (const path of ["/", "/index.html", "/app.js", "/styles.css"]) {
+    assert.match(
+      headers,
+      new RegExp(`^${path.replace("/", "\\/")}\\n  Cache-Control: public, max-age=0, must-revalidate$`, "m"),
+      path,
+    );
+  }
+  assert.doesNotMatch(headers, /no-store/);
+  // Existing security headers preserved.
+  assert.match(headers, /Content-Security-Policy:/);
+  assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
+});
