@@ -1,13 +1,15 @@
 # Portfolio — Kazi Hossain
 
-Personal portfolio of Kazi Hossain — Technical Delivery Manager, Java developer,
-AI agentic software development, data engineering. Built with Node.js standards
+Personal portfolio of Kazi Hossain — Delivery Architect and Senior Software
+Engineer in Orlando, FL. AI agentic software development (RAG, MCP), Java
+microservices, cloud-native delivery, data engineering. Live at
+https://kazihossain.is-a.dev — reflects Resume v1.0 (Dec 26, 2026). Built with Node.js standards
 and deployed on Cloudflare Pages (free plan).
 
 ## Sections
 
-- **About** — Deloitte since 2015, Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004
-- **Skills** — Java, AI Agentic Development, Data Engineering, Data Warehousing, Informatica, AWS, Google Cloud, Technical Delivery
+- **About** — Delivery Architect at Deloitte since 2015 (VA, IRS, North Dakota, Michigan), Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004; Orlando, FL
+- **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
 - **Topics** — replaces the old Projects section: post topics, search and filter them, like them, comment on them, edit or delete them. All data is saved in a **Cloudflare D1** database (`topics-db`), not in the browser.
 - **Contact** — form handled by the Cloudflare Pages Function at `/api/contact` (email delivery is still a TODO in that function)
 
