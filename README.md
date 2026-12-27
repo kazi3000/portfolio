@@ -11,6 +11,7 @@ and deployed on Cloudflare Pages (free plan).
 - **Design** — Premium visual redesign (Dec 26, 2026): gradient hero, glass cards, reveal-on-scroll, and a persisted light/dark theme toggle (dark default, respects `prefers-color-scheme`); no external fonts or assets.
 
 - **About** — Delivery Architect at Deloitte since 2015 (VA, IRS, North Dakota, Michigan), Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004; Orlando, FL
+- **Experience** — Job experience timeline (added Dec 26, 2026 at Kazi's request, from Resume v1.0): Deloitte Apr 2015–Present (VA, IRS, State of Michigan, State of North Dakota), Barclays Investment Bank 2011–2015, LeanLogistics 2010–2011, MGH Group Sep 2004–Jan 2009, plus education card (B.S. Computer Science, Independent University Bangladesh, 2000–2004)
 - **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
 - **Topics UI removed (Dec 26, 2026)** — at Kazi's request the Topics nav/section was removed from the page (UI only, reversible). Backend routes (`/api/topics`, `/api/topic`, `/api/like`, `/api/comments`), D1 data, and `api.js` are retained for possible restore; no data was deleted.
 - **Contact** — form posts to `/api/contact`, which validates and stores messages in the D1 `contact_messages` table. Muse polls the token-protected `/api/contact-inbox` endpoint (Bearer `CONTACT_INBOX_TOKEN` Pages env var) and alerts Kazi; a WhatsApp notify hook will be added in `contact.js` after a provider is activated
@@ -19,7 +20,7 @@ and deployed on Cloudflare Pages (free plan).
 
 ```text
 .
-├── index.html            # About, Skills, Contact + rich metadata
+├── index.html            # About, Experience, Skills, Contact + rich metadata
 ├── styles.css            # Dark theme, responsive layout
 ├── app.js                # Front-end entry point (ES module)
 ├── api.js                # Typed client for the Topics API (retained; UI removed)
