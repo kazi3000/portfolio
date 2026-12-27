@@ -86,3 +86,18 @@ test("/api/meta rejects cross-site browser calls", async () => {
   const res = await onRequestGet({ request });
   assert.equal(res.status, 403);
 });
+
+test("SEO bundle: zahidhossain.com canonical, robots, sitemap, www redirect, HSTS", () => {
+  assert.match(html, /rel="canonical" href="https:\/\/zahidhossain\.com\/"/);
+  assert.match(html, /property="og:url" content="https:\/\/zahidhossain\.com\/"/);
+  assert.doesNotMatch(html, /kazihossain\.is-a\.dev/);
+  const robots = readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
+  assert.match(robots, /Sitemap: https:\/\/zahidhossain\.com\/sitemap\.xml/);
+  const sitemap = readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");
+  assert.match(sitemap, /<loc>https:\/\/zahidhossain\.com\/<\/loc>/);
+  const redirects = readFileSync(new URL("../_redirects", import.meta.url), "utf8");
+  assert.match(redirects, /https:\/\/www\.zahidhossain\.com\/\* https:\/\/zahidhossain\.com\/:splat 301/);
+  const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+  assert.match(headers, /Strict-Transport-Security: max-age=31536000; includeSubDomains/);
+  assert.doesNotMatch(headers, /preload/);
+});
