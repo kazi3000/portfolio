@@ -13,7 +13,7 @@ and deployed on Cloudflare Pages (free plan).
 - **About** — Delivery Architect at Deloitte since 2015 (VA, IRS, North Dakota, Michigan), Barclays, LeanLogistics, MGH Group; BSc IUB 2000–2004; Orlando, FL
 - **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
 - **Topics** — replaces the old Projects section: post topics, search and filter them, like them, comment on them, edit or delete them. All data is saved in a **Cloudflare D1** database (`topics-db`), not in the browser.
-- **Contact** — form handled by the Cloudflare Pages Function at `/api/contact` (email delivery is still a TODO in that function)
+- **Contact** — form posts to `/api/contact`, which validates and stores messages in the D1 `contact_messages` table. Muse polls the token-protected `/api/contact-inbox` endpoint (Bearer `CONTACT_INBOX_TOKEN` Pages env var) and alerts Kazi; a WhatsApp notify hook will be added in `contact.js` after a provider is activated
 
 ## Project structure
 
@@ -28,7 +28,7 @@ and deployed on Cloudflare Pages (free plan).
 ├── package.json          # Scripts, engines, devDependencies
 ├── functions/
 │   ├── _middleware.js    # Rate limiting for all /api/* routes
-│   ├── api/              # Thin route handlers (topics, topic, like, comments, contact)
+│   ├── api/              # Thin route handlers (topics, topic, like, comments, contact, contact-inbox)
 │   └── lib/              # Shared modules: http, crypto, validate, tokens, rate-limit
 └── tests/                # node:test suites for the shared modules
 ```
@@ -62,6 +62,8 @@ npm run deploy  # deploy to Cloudflare Pages
 | `/api/topic?id=…` | GET / PUT / DELETE | One topic; PUT/DELETE need the `X-Edit-Token` header |
 | `/api/like?id=…` | POST | Like a topic (one per IP) |
 | `/api/comments?topic_id=…` | GET / POST | List / add comments |
+| `/api/contact` | POST | Store a contact-form message in D1 |
+| `/api/contact-inbox` | GET / POST | Token-protected: list unnotified messages / mark notified (Muse alerts) |
 
 ## Database
 
