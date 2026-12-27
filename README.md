@@ -14,7 +14,7 @@ and deployed on Cloudflare Pages (free plan).
 - **Experience** — Job experience timeline (added Dec 26, 2026 at Kazi's request, from Resume v1.0): Deloitte Apr 2015–Present (VA, IRS, State of Michigan, State of North Dakota), Barclays Investment Bank 2011–2015, LeanLogistics 2010–2011, MGH Group Sep 2004–Jan 2009, plus education card (B.S. Computer Science, Independent University Bangladesh, 2000–2004)
 - **Skills** — AI agentic development, RAG, MCP, Java, Spring Boot, microservices, REST APIs, event-driven architecture, Python, AWS, Google Cloud, OpenShift, Kubernetes, Docker, CI/CD, DevSecOps, data engineering, Informatica, delivery architecture, Scrum, test automation
 - **Topics UI removed (Dec 26, 2026)** — at Kazi's request the Topics nav/section was removed from the page (UI only, reversible). Backend routes (`/api/topics`, `/api/topic`, `/api/like`, `/api/comments`), D1 data, and `api.js` are retained for possible restore; no data was deleted.
-- **Contact** — form posts to `/api/contact`, which validates and stores messages in the D1 `contact_messages` table. Muse polls the token-protected `/api/contact-inbox` endpoint (Bearer `CONTACT_INBOX_TOKEN` Pages env var) and alerts Kazi; a WhatsApp notify hook will be added in `contact.js` after a provider is activated
+- **Contact** — form posts to `/api/contact`, which validates, stores messages in the D1 `contact_messages` table, and emails them to Muse Mail (`casper24@muse.ai`) via FormSubmit so Muse alerts Kazi (email failure never fails the form; D1 copy is retained). The token-protected `/api/contact-inbox` endpoint (Bearer `CONTACT_INBOX_TOKEN` Pages env var) is retained as a polling fallback. A WhatsApp notify hook (CallMeBot) will be added in `contact.js` once CallMeBot slots open and it is activated
 
 ## Project structure
 
@@ -63,7 +63,7 @@ npm run deploy  # deploy to Cloudflare Pages
 | `/api/topic?id=…` | GET / PUT / DELETE | One topic; PUT/DELETE need the `X-Edit-Token` header |
 | `/api/like?id=…` | POST | Like a topic (one per IP) |
 | `/api/comments?topic_id=…` | GET / POST | List / add comments |
-| `/api/contact` | POST | Store a contact-form message in D1 |
+| `/api/contact` | POST | Store a contact-form message in D1 + email Muse Mail via FormSubmit |
 | `/api/contact-inbox` | GET / POST | Token-protected: list unnotified messages / mark notified (Muse alerts) |
 
 ## Database
